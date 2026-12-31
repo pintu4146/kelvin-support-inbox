@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:">
+<link rel="icon" href="data:,">
+<title>Kelvin · Support inbox</title>
+<style>
+/* STYLES */
+</style>
+</head>
+<body>
+<header>
+ <div class="shell spread">
+  <div class="row">
+   <div class="logo row"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#83e0c1"/><path d="M8 7h5v8l7-8h6l-8 9 8 9h-6l-7-8v8H8Z" fill="#142f38"/></svg>Kelvin</div>
+   <span class="divider"></span><span class="subbrand">Support operations</span>
+  </div>
+  <div class="row">
+   <span class="mode row">Simulation · No mail sent</span>
+   <button id="download" class="btn" aria-label="Export review" title="Download all decisions and feedback as JSON"><i data-icon="down"></i><span>Export review</span></button>
+  </div>
+ </div>
+</header>
+<div class="shell">
+ <div class="titlebar spread">
+  <div><div class="row"><h1>Support inbox</h1><button hidden id="try" class="btn"><i data-icon="plus"></i> Test email</button></div><p id="date"></p></div>
+  <nav class="row" aria-label="Filter messages" id="tabs"></nav>
+ </div>
+ <main>
+  <aside aria-label="Inbox">
+   <div class="search row">
+    <label><i data-icon="search"></i><input type="search" id="query" placeholder="Search messages or ticket ID" aria-label="Search messages or ticket ID"></label>
+    <button id="urgent" title="Show urgent cases across the inbox" aria-pressed="false"><i data-icon="flag"></i><span id="urgentCount"></span></button>
+   </div>
+   <div id="list"></div>
+  </aside>
+  <article aria-label="Message details" id="reader">
+   <button id="back"><i data-icon="left"></i> Inbox</button>
+   <div class="spread">
+    <div id="badges" class="row wrap"></div>
+    <div class="nav row">
+     <small id="position"></small>
+     <button aria-label="Previous message" id="prev"><i data-icon="left"></i></button>
+     <button aria-label="Next message" id="next"><i data-icon="right"></i></button>
+    </div>
+   </div>
+   <div id="message"></div><div id="ticket"></div><div id="result"></div>
+   <div class="controls spread">
+    <div id="reviewed" aria-live="polite"></div>
+    <div class="row wrap">
+     <button class="btn" id="edit"><i data-icon="edit"></i> Correct</button>
+     <button class="btn primary" id="accept"><i data-icon="check"></i> Looks right</button>
+    </div>
+   </div>
+  </article>
+ </main>
+ <footer class="spread"><span id="progress"></span><span id="storage">Feedback is saved in this browser. Export a copy to share it.</span></footer>
+</div>
+<dialog id="correction">
+ <form id="correctionForm">
+  <h2>Correct this decision</h2>
+  <p class="muted">Record your recommendation separately from the original result. This won’t send a reply.</p>
+  <label>Recommended action<select id="suggestion"><option value="review">Human review</option><option value="auto_reply">Automatic reply</option><option value="route">Route outside support</option></select></label>
+  <label>Correction or revised reply<textarea id="note" rows="5" required maxlength="2000" placeholder="What needs to change?"></textarea></label>
+  <div class="spread"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save correction</button></div>
+ </form>
+</dialog>
+<dialog id="trial">
+ <form id="trialForm">
+  <h2>Test an incoming email</h2>
+  <p class="muted" id="trialHelp"></p>
+  <label>Subject<input id="trialSubject" value="Service status" required maxlength="160"></label>
+  <label>Message<textarea id="trialBody" required rows="3" maxlength="1400">When is my visit for SR-40087?</textarea></label>
+  <div class="spread"><button type="button" class="btn" data-close>Close</button><button class="btn primary">Run simulation</button></div>
+  <div hidden id="trialResult" aria-live="polite"></div>
+ </form>
+</dialog>
+<script type="application/json" id="data"><!--REPORT--></script>
+<script>
+
+/* SCRIPT */
+</script>
+</body>
+</html>

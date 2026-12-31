@@ -27,16 +27,53 @@ Open [the dashboard](http://127.0.0.1:8765/) and choose **Test email**. Run the 
 
 ## FastAPI backend
 
-[api.py](api.py) defines the routes and Pydantic models. The dashboard loads its data from the API. You can also run the app directly with `python -m uvicorn api:app --port 8765` to serve the bundled sample without writing reports.
+[Routes](kelvin/api/routes.py) and [Pydantic models](kelvin/api/schemas.py) define the API. The dashboard loads its data from the API. You can also run the app directly with `python -m uvicorn api:app --port 8765` to serve the bundled sample without writing reports.
 
 | Method | Path | Result |
 | --- | --- | --- |
 | GET | [`/api/inbox`](http://127.0.0.1:8765/api/inbox) | Masked emails, ticket evidence and decisions |
 | GET | [`/api/outbox`](http://127.0.0.1:8765/api/outbox) | Simulated replies with original message IDs |
 | POST | `/api/trial` | A single decision for a JSON object with `subject` and `body` |
+| GET | [`/healthz`](http://127.0.0.1:8765/healthz) | Health check after startup |
 | GET | [`/docs`](http://127.0.0.1:8765/docs) | Interactive API documentation |
 
-Run `python -m unittest discover -v` after installing the dependencies. The API tests check the saved results against the endpoints, isolate trials and verify that validation errors omit submitted email text.
+## Architecture
+
+The [app factory](kelvin/main.py) creates a FastAPI instance with its own lifespan. Startup validates the file, indexes the tickets once and replays the inbox before accepting requests. Each worker holds a separate snapshot in memory. A trial reuses its worker’s ticket index with fresh conversation history.
+
+| Module | Responsibility |
+| --- | --- |
+| [`kelvin/api/`](kelvin/api/) | HTTP routing, Pydantic contracts, dependency injection and validation errors |
+| [`kelvin/service.py`](kelvin/service.py) | The inbox, outbox and isolated test-email operations shared by both entry points |
+| [`kelvin/domain/`](kelvin/domain/) | Masking, ticket matching, classification, ordered triage, reply eligibility and templates |
+| [`kelvin/source.py`](kelvin/source.py) | File loading and input validation |
+| [`kelvin/reports.py`](kelvin/reports.py) | Write each JSON and HTML report through a temporary file, then replace the target |
+| [`kelvin/web/`](kelvin/web/) | Assemble the HTML, CSS and JavaScript for the served dashboard and standalone file |
+| [`kelvin/cli.py`](kelvin/cli.py) | Parse arguments, generate offline files and optionally start Uvicorn with the completed replay |
+
+Only the HTTP layer needs FastAPI. [`api.py`](api.py) remains the ASGI entry point. [`run.py`](run.py) remains the command-line entry point. For a factory launch use `python -m uvicorn kelvin.main:create_app --factory --port 8765`.
+
+### Configuration
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `KELVIN_INPUT` | `sample.json` | Path to a fictional inbox and ticket export. An explicit CLI input takes precedence. |
+| `KELVIN_DOCS` | `true` | Set to `false` to disable Swagger UI, ReDoc and the OpenAPI endpoint. |
+| `--output` | `output/` | CLI directory for generated reports |
+| `--port` | `8765` | Local port for `run.py --serve` |
+
+Restart after changing the snapshot. An unreadable file, duplicate message ID or invalid timestamp stops startup. Incomplete appointment details go to human review. HTTP responses specify `Cache-Control: no-store`. Keep the demo on loopback with fictional data. It has no authentication or live mailbox connection.
+
+### Verify changes
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -v
+python -m ruff check .
+python -m ruff format --check .
+```
+
+The tests check routing decisions, isolation between two running apps, validation without echoing email text, and agreement between the API and saved reports. To check output reproducibility run `python run.py` followed by `git diff --exit-code -- output/`.
 
 ## What came out
 
@@ -56,10 +93,10 @@ Search **SR-40099** to compare m12 with m22. The second enquiry links to the fir
 
 ## How a reply earns its place in the outbox
 
-1. [inbox.py](inbox.py) orders mail by receipt time, masks the supplied personal number formats, and extracts service references from both subject and body. It accepts `sr 40133` and rejects `SR-4011`. One ticket can link several emails without proving that they came from the same sender.
-2. [intent.py](intent.py) uses a small local nearest-neighbour classifier. It compares the masked message with hand-written examples using cosine similarity on binary TF-IDF features. A status match needs a score of 0.60 and a lead of 0.15 over the closest other example. These are pilot thresholds tuned against this sample, without an independent accuracy estimate.
-3. Rules override the prediction for risks and operational requests. Only familiar status wording with one unambiguous ticket can proceed. The export must precede or equal receipt on the same local day. Closed records, invalid slots, same-day visits and repeats go to people. The model never supplies facts. Templates use only the matched record and snapshot time.
-4. [reports.py](reports.py) prepares the decisions and outbox for both FastAPI and the offline [review screen](review.html). Each reply has an `in_reply_to` pointing to the sample ID. Replays replace the outbox so running the command twice does not append duplicates.
+1. [The replay engine](kelvin/domain/replay.py) orders mail by receipt time, masks the supplied personal number formats, and extracts service references from both subject and body. It accepts `sr 40133` and rejects `SR-4011`. One ticket can link several emails without proving that they came from the same sender.
+2. [The intent classifier](kelvin/domain/intent.py) uses a small local nearest-neighbour classifier. It compares the masked message with hand-written examples using cosine similarity on binary TF-IDF features. A status match needs a score of 0.60 and a lead of 0.15 over the closest other example. These are pilot thresholds tuned against this sample, without an independent accuracy estimate.
+3. [Triage](kelvin/domain/triage.py) and [reply eligibility rules](kelvin/domain/policy.py) override the prediction for risks and operational requests. Only familiar status wording with one unambiguous ticket can proceed. The export must precede or equal receipt on the same local day. Closed records, invalid slots, same-day visits and repeats go to people. The model never supplies facts. Templates use only the matched record and snapshot time.
+4. [The inbox service](kelvin/service.py) prepares the decisions and outbox for both FastAPI and the offline [review screen](kelvin/web/index.html). Each reply has an `in_reply_to` pointing to the sample ID. Replays replace the outbox so running the command twice does not append duplicates.
 
 The [fictional fixture](sample.json) is the supplied file with a phone number and Aadhaar number masked. To compare with the original download, run `python run.py client-inbox.json --output comparison`. I verified that both inputs give identical results. The brief says Thursday, but the recorded timestamps are Friday 11 December 2026. The replay uses those timestamps in IST, independent of today's date. Two of the 13 “open” tickets are closed.
 

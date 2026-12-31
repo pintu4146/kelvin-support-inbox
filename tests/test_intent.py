@@ -1,6 +1,6 @@
 import unittest
 
-from intent import predict
+from kelvin.domain.intent import predict
 
 
 class IntentTests(unittest.TestCase):

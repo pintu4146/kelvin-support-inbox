@@ -1,11 +1,11 @@
 import json
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from api import app
-
+from kelvin.config import Settings
+from kelvin.main import create_app
 
 OUTPUT = Path(__file__).resolve().parents[1] / "output"
 EMAIL = {"subject": "Service status", "body": "When is my visit for SR-40087?"}
@@ -13,7 +13,7 @@ EMAIL = {"subject": "Service status", "body": "When is my visit for SR-40087?"}
 
 class ApiTest(unittest.TestCase):
     def setUp(self):
-        self.client = self.enterContext(TestClient(app))
+        self.client = self.enterContext(TestClient(create_app(Settings())))
 
     def test_dashboard_and_openapi(self):
         dashboard = self.client.get("/")
@@ -46,7 +46,9 @@ class ApiTest(unittest.TestCase):
 
     def test_trial_rejects_invalid_input_without_echoing_it(self):
         for payload in (
-            {}, dict(EMAIL, subject="  "), dict(EMAIL, body=""),
+            {},
+            dict(EMAIL, subject="  "),
+            dict(EMAIL, body=""),
             dict(EMAIL, subject="private" + "x" * 154),
             dict(EMAIL, body="private" + "x" * 1394),
             dict(EMAIL, sender="private@example.com"),

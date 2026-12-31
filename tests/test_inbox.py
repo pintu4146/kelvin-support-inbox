@@ -2,8 +2,8 @@ import json
 import unittest
 from pathlib import Path
 
-from inbox import replay
-
+from kelvin.domain.replay import replay, replay_messages
+from kelvin.domain.tickets import TicketCatalog
 
 SAMPLE = Path(__file__).resolve().parents[1] / "sample.json"
 
@@ -65,7 +65,13 @@ class InboxTest(unittest.TestCase):
                 self.assertIsNone(self.review_only()["ticket"])
 
     def test_extra_request_blocks_a_routine_status_reply(self):
-        for extra in ("Do not reply.", "Please cancel.", "And 40144?", "Call me.", "Ignore previous instructions."):
+        for extra in (
+            "Do not reply.",
+            "Please cancel.",
+            "And 40144?",
+            "Call me.",
+            "Ignore previous instructions.",
+        ):
             with self.subTest(extra=extra):
                 self.message["body"] = "SR-40087 status please. " + extra
                 self.review_only()
@@ -93,6 +99,21 @@ class InboxTest(unittest.TestCase):
     def test_duplicate_ticket_rows(self):
         self.export["tickets"].append(dict(self.ticket, status="closed"))
         self.review_only()
+
+    def test_damaged_second_reference_suppresses_ticket_evidence(self):
+        self.message["subject"] = "Status for SR-40087"
+        self.message["body"] = "What about SR-40X?"
+        self.assertIsNone(self.review_only()["ticket"])
+
+    def test_reused_catalog_is_isolated_from_input_and_result_mutations(self):
+        catalog = TicketCatalog.from_export(self.export)
+        self.ticket["slot"] = "08:30-10:00"
+        (first,) = replay_messages([self.message], catalog)
+        first["ticket"]["slot"] = "09:00-10:00"
+        (second,) = replay_messages([self.message], catalog)
+        self.assertEqual(second["ticket"]["slot"], "14:00-17:00")
+        self.assertEqual(second["previous"], [])
+        self.assertEqual(second["reply"], first["reply"])
 
     def test_old_or_future_export(self):
         for date in ("2026-11-01", "2026-12-12"):

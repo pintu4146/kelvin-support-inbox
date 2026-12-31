@@ -1,9 +1,9 @@
 """Local nearest-example classifier. A status prediction still needs policy checks."""
 
+import re
 from collections import Counter
 from math import log, sqrt
-import re
-
+from typing import Literal
 
 # Hand-written examples, independent of customer records. No API or saved model.
 STATUS = (
@@ -73,12 +73,12 @@ def _vector(words: set[str]) -> dict[str, float]:
 _vectors = [_vector(doc) for doc in _docs]
 
 
-def predict(text: str) -> str:
+def predict(text: str) -> Literal["status", "other"]:
     """Compare cosine similarities. Weak matches and close calls go to review."""
     query = _vector(_terms(text))
     scores = [sum(query.get(w, 0) * v for w, v in doc.items()) for doc in _vectors]
-    status = max(scores[:len(STATUS)])
-    other = max(scores[len(STATUS):])
+    status = max(scores[: len(STATUS)])
+    other = max(scores[len(STATUS) :])
     # Conservative demo heuristics, not calibrated probabilities.
     if status >= 0.60 and status - other >= 0.15:
         return "status"
