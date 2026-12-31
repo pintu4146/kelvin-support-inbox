@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:">
+<link rel="icon" href="data:,">
+<title>Kelvin · Support inbox</title>
+<style>
+:root{--ink:#192b36;--muted:#61727d;--line:#dfe5e7;--teal:#096c60;--mint:#e2f5ed;--paper:#f5f7f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;border:0;background:none;padding:0}
+button:disabled{opacity:.35;cursor:default}
+button:hover:not(:disabled){color:var(--teal)}
+:focus-visible{outline:3px solid #2499c8;outline-offset:-2px}
+[hidden]{display:none!important}
+svg{width:17px;height:17px;flex:none;vertical-align:middle}
+h1,h2,h3,p{margin:0}
+h1{font-size:27px;letter-spacing:-.9px;line-height:1.2}
+h2{font-size:22px;letter-spacing:-.5px;line-height:1.3}
+h3{font-size:14px}
+small,.small{font-size:12px}
+.muted,small{color:var(--muted)}
+.row,.spread{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.shell{width:min(94%,1360px);margin:auto}
+header{background:#142f38;color:white}
+header .shell{height:64px}
+.logo{font-weight:700;font-size:21px;letter-spacing:-.7px}
+.logo svg{width:32px;height:32px}
+.divider{height:20px;width:1px;background:#ffffff42;margin:0 6px}
+.subbrand{color:#c4d3d7;font-size:13px}
+.mode{color:#b4e8d6;gap:7px;font-size:13px}
+.mode:before{content:"";width:7px;height:7px;border-radius:50%;background:#67dcb0}
+.btn,select,input,textarea{border:1px solid #d4dcdf;border-radius:8px;background:white;padding:9px 13px}
+.btn{font-size:13px;padding:8px 13px;box-shadow:0 1px 2px #17343b08}
+.btn:hover{background:#f6faf9}
+.primary,.primary:hover:not(:disabled){background:var(--teal);color:white;border-color:var(--teal)}
+.primary:hover:not(:disabled){background:#08594f}
+header .btn{background:#ffffff0c;border-color:#ffffff4a;margin-left:10px}
+header .btn:hover:not(:disabled){background:#ffffff22;color:white}
+.titlebar{margin:25px 0 20px}
+.titlebar p{margin-top:4px;color:var(--muted);font-size:13px}
+#tabs{gap:5px}
+#tabs button{padding:8px 11px;border-radius:8px;color:#556671;font-size:13px}
+#tabs button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #142f3810,0 0 0 1px var(--line)}
+.count{font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;padding:1px 6px;border-radius:5px;background:#e6ecef}
+.auto_reply{background:var(--mint);color:#086856}
+.review{background:#fdf0d6;color:#8c5206}
+.route{background:#eeeaff;color:#6049a4}
+.urgent{background:#ffe6e5;color:#ac2424}
+main{height:calc(100dvh - 190px);min-height:485px;background:white;border:1px solid #d8e0e3;border-radius:14px;box-shadow:0 3px 10px #1b3c4706;display:grid;grid-template-columns:minmax(330px,35%) 1fr;overflow:hidden}
+aside{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
+.search{padding:15px;border-bottom:1px solid var(--line);gap:8px}
+.search label{flex:1;position:relative;min-width:0}
+.search label svg{position:absolute;left:11px;top:11px;color:var(--muted)}
+input,textarea{width:100%}
+input[type=search]{padding:8px 12px 8px 35px;font-size:13px;background:#f8fafa}
+.search button{border:1px solid #f8ceca;border-radius:8px;padding:0 10px;height:38px;color:#a32b28;font-size:12px;background:#fff6f5}
+.search button[aria-pressed=true]{background:#a32b28;color:white;border-color:#a32b28}
+#list,article{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#cbd5d8 transparent}
+.item{border-bottom:1px solid #e6ebed;width:100%;text-align:left;padding:15px 18px;display:flex;gap:12px;white-space:normal;align-items:flex-start}
+.item:hover{background:#f9fbfb}
+.item[aria-current=true]{background:#edf7f5;box-shadow:inset 3px 0 var(--teal)}
+.glyph{display:grid;place-items:center;width:33px;height:33px;border-radius:10px;flex:none;margin-top:2px}
+.summary{min-width:0;flex:1}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.item small,.preview{font-weight:400}
+.preview{font-size:13px;color:var(--muted);margin-top:2px}
+.meta{margin-top:7px;font-size:11.5px;gap:7px;color:#586d78}
+.meta b{font-weight:600}
+.meta .ref{font-weight:400}
+.checked{color:var(--teal);margin-left:auto}
+.checked svg{width:15px;height:15px}
+article{min-width:0;padding:22px clamp(22px,2.7vw,42px)}
+.pill{border-radius:6px;font-size:12px;display:inline-flex;align-items:center;gap:6px;padding:4px 9px;font-weight:600}
+.pill svg{width:14px;height:14px}
+.nav button{height:29px;width:29px;border-radius:6px;border:1px solid var(--line)}
+#message{margin:17px 0 20px;overflow-wrap:anywhere}
+#message p{margin-top:8px;font-size:15px;line-height:1.6;white-space:pre-line}
+.facts{border-block:1px solid var(--line);padding:13px 0;display:flex;gap:12px 32px;flex-wrap:wrap;font-size:13px;font-weight:600}
+.facts small{font-size:11px;font-weight:500;display:block;margin-bottom:3px}
+#result{margin:20px 0}
+.response{padding:17px 20px;border-radius:10px;background:#f2faf7;border:1px solid #c8e9dc}
+.response h3{color:var(--teal)}
+.response p{white-space:pre-wrap;line-height:1.55;margin-top:13px;overflow-wrap:anywhere}
+.reason{margin-top:14px;font-size:13px;color:#526773}
+.handoff{padding:17px 20px;background:#f7f9fa;border:1px solid var(--line);border-radius:10px}
+.handoff p{margin-top:6px}
+.handoff.urgentBox{background:#fff7f6;border-color:#f4ceca}
+.history{margin-top:12px;font-size:13px}
+.history button,#undo{color:var(--teal);text-decoration:underline}
+.controls{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+#reviewed{font-weight:600;font-size:13px;color:var(--teal)}
+.empty{padding:36px;color:var(--muted);text-align:center}
+footer{font-size:12px;color:var(--muted);padding:9px 2px}
+dialog{width:min(92vw,530px);border:0;border-radius:16px;padding:26px;color:var(--ink);box-shadow:0 20px 80px #03172336}
+dialog::backdrop{background:#142f3866}
+dialog label{display:block;margin:15px 0;font-size:13px;font-weight:600}
+dialog input,textarea,select{display:block;margin-top:6px;font-weight:400;width:100%}
+textarea{resize:vertical}
+dialog p{margin-top:8px}
+#trialResult{border-top:1px solid var(--line);margin-top:18px;white-space:pre-wrap;overflow-wrap:anywhere;padding-top:15px}
+#back{display:none}
+@media(max-width:980px){
+ .titlebar{margin:18px 0}
+ .titlebar,.controls{flex-wrap:wrap}
+ main{height:calc(100dvh - 221px)}
+ article{padding:18px}
+ .item{padding:13px;gap:9px}
+}
+@media(max-width:740px){
+ .subbrand,.divider,header .btn span{display:none}
+ header .shell{height:55px}
+ .titlebar{margin:15px 0 10px}
+ .titlebar>div:first-child{width:100%}
+ h1{font-size:23px}
+ h2{font-size:20px}
+ #tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%}
+ #tabs button{justify-content:space-between;padding:6px 10px}
+ main{grid-template-columns:100%;height:auto;min-height:0}
+ #list,article{overflow:visible}
+ aside{border:0}
+ article,body.open aside{display:none}
+ body.open article{display:block}
+ #back{display:flex;margin-bottom:15px}
+ .facts{gap:12px 20px}
+ .nav{gap:5px}
+ footer{flex-wrap:wrap}
+ .mode{font-size:11px}
+ header .btn{padding:8px;margin-left:0}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="shell spread">
+  <div class="row">
+   <div class="logo row"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#83e0c1"/><path d="M8 7h5v8l7-8h6l-8 9 8 9h-6l-7-8v8H8Z" fill="#142f38"/></svg>Kelvin</div>
+   <span class="divider"></span><span class="subbrand">Support operations</span>
+  </div>
+  <div class="row">
+   <span class="mode row">Simulation · No mail sent</span>
+   <button id="download" class="btn" aria-label="Export review" title="Download all decisions and feedback as JSON"><i data-icon="down"></i><span>Export review</span></button>
+  </div>
+ </div>
+</header>
+<div class="shell">
+ <div class="titlebar spread">
+  <div><div class="row"><h1>Support inbox</h1><button hidden id="try" class="btn"><i data-icon="plus"></i> Test email</button></div><p id="date"></p></div>
+  <nav class="row" aria-label="Filter messages" id="tabs"></nav>
+ </div>
+ <main>
+  <aside aria-label="Inbox">
+   <div class="search row">
+    <label><i data-icon="search"></i><input type="search" id="query" placeholder="Search messages or ticket ID" aria-label="Search messages or ticket ID"></label>
+    <button id="urgent" title="Show urgent cases across the inbox" aria-pressed="false"><i data-icon="flag"></i><span id="urgentCount"></span></button>
+   </div>
+   <div id="list"></div>
+  </aside>
+  <article aria-label="Message details" id="reader">
+   <button id="back"><i data-icon="left"></i> Inbox</button>
+   <div class="spread">
+    <div id="badges" class="row wrap"></div>
+    <div class="nav row">
+     <small id="position"></small>
+     <button aria-label="Previous message" id="prev"><i data-icon="left"></i></button>
+     <button aria-label="Next message" id="next"><i data-icon="right"></i></button>
+    </div>
+   </div>
+   <div id="message"></div><div id="ticket"></div><div id="result"></div>
+   <div class="controls spread">
+    <div id="reviewed" aria-live="polite"></div>
+    <div class="row wrap">
+     <button class="btn" id="edit"><i data-icon="edit"></i> Correct</button>
+     <button class="btn primary" id="accept"><i data-icon="check"></i> Looks right</button>
+    </div>
+   </div>
+  </article>
+ </main>
+ <footer class="spread"><span id="progress"></span><span id="storage">Feedback is saved in this browser. Export a copy to share it.</span></footer>
+</div>
+<dialog id="correction">
+ <form id="correctionForm">
+  <h2>Correct this decision</h2>
+  <p class="muted">Record your recommendation separately from the original result. This won’t send a reply.</p>
+  <label>Recommended action<select id="suggestion"><option value="review">Human review</option><option value="auto_reply">Automatic reply</option><option value="route">Route outside support</option></select></label>
+  <label>Correction or revised reply<textarea id="note" rows="5" required maxlength="2000" placeholder="What needs to change?"></textarea></label>
+  <div class="spread"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save correction</button></div>
+ </form>
+</dialog>
+<dialog id="trial">
+ <form id="trialForm">
+  <h2>Test an incoming email</h2>
+  <p class="muted" id="trialHelp"></p>
+  <label>Subject<input id="trialSubject" value="Service status" required maxlength="160"></label>
+  <label>Message<textarea id="trialBody" required rows="3" maxlength="1400">When is my visit for SR-40087?</textarea></label>
+  <div class="spread"><button type="button" class="btn" data-close>Close</button><button class="btn primary">Run simulation</button></div>
+  <div hidden id="trialResult" aria-live="polite"></div>
+ </form>
+</dialog>
+<script type="application/json" id="data">{"mode": "simulation", "snapshot": "2026-12-11T07:00:00+05:30", "messages": [{"id": "m01", "received": "2026-12-11T08:02:00+05:30", "subject": "Where is my technician?", "body": "My AC service was booked for today between 10 and 1. Nobody has called. Ticket SR-40112. Please tell me when he will come.", "refs": ["SR-40112"], "ticket": {"ticket": "SR-40112", "product": "Split AC", "status": "scheduled", "visit_date": "2026-12-11", "slot": "10:00-13:00"}, "previous": [], "prediction": "other", "action": "review", "priority": "high", "category": "Check dispatch", "queue": "Dispatch", "reason": "The scheduled window cannot establish arrival. Check with dispatch before giving an ETA.", "reply": null}, {"id": "m02", "received": "2026-12-11T08:15:00+05:30", "subject": "Refund", "body": "I returned the mixer grinder on 2 December, courier picked it up. Still no refund. Order KH-77821.", "refs": [], "ticket": null, "previous": [], "prediction": "other", "action": "review", "priority": "normal", "category": "Refund", "queue": "Order support", "reason": "Check the order and payment records. The service export has no refund information.", "reply": null}, {"id": "m03", "received": "2026-12-11T08:31:00+05:30", "subject": "washing machine leaking AGAIN", "body": "This is the third visit. Third. The technician replaced the same pipe twice and it is leaking again. If this is not fixed this week I am going to the consumer forum. SR-39877. Call me on [redacted].", "refs": ["SR-39877"], "ticket": {"ticket": "SR-39877", "product": "Front-load washer", "status": "closed", "visit_date": "2026-12-04", "slot": "10:00-13:00"}, "previous": [], "prediction": "other", "action": "review", "priority": "high", "category": "Service complaint", "queue": "Service manager", "reason": "Review the repair history and arrange a personal follow-up, even if the ticket is closed.", "reply": null}, {"id": "m04", "received": "2026-12-11T08:47:00+05:30", "subject": "technician kab aayega", "body": "Bhaiya mera fridge repair ka ticket SR-40130 hai, technician kab aayega? Kal se wait kar rahe hain.", "refs": ["SR-40130"], "ticket": {"ticket": "SR-40130", "product": "Refrigerator", "status": "unassigned", "visit_date": null, "slot": null}, "previous": [], "prediction": "status", "action": "auto_reply", "category": "Service status", "queue": "Local outbox", "priority": "normal", "reason": "Routine status question with one exact match. The ticket has no technician or visit date assigned.", "reply": "Namaste,\n\nSR-40130 ke liye abhi technician assign nahi hua hai. Visit ka time abhi tay nahi hua hai.\n\nAakhri update: 11 Dec 2026, 07:00 IST\nKelvin Support"}, {"id": "m05", "received": "2026-12-11T09:05:00+05:30", "subject": "Status of my service request", "body": "Hi, could you share the status of SR-40087? Thanks.", "refs": ["SR-40087"], "ticket": {"ticket": "SR-40087", "product": "Split AC", "status": "scheduled", "visit_date": "2026-12-12", "slot": "14:00-17:00"}, "previous": [], "prediction": "status", "action": "auto_reply", "category": "Service status", "queue": "Local outbox", "priority": "normal", "reason": "Routine status question with one exact match. The ticket lists a future date and a valid time window.", "reply": "Hello,\n\nYour service visit for SR-40087 is scheduled for 12 Dec 2026, 14:00–17:00 IST.\n\nLast update: 11 Dec 2026, 07:00 IST\nKelvin Support"}, {"id": "m06", "received": "2026-12-11T09:20:00+05:30", "subject": "Invoice 2291 – payment reminder", "body": "Dear team, this is a reminder that invoice 2291 for compressor spares (Lot 14) is overdue by 21 days. Kindly arrange payment. Regards, Accounts, Sharma Cooling Components Pvt Ltd.", "refs": [], "ticket": null, "previous": [], "prediction": "other", "action": "route", "priority": "normal", "category": "Supplier invoice", "queue": "Accounts payable", "reason": "Forward the supplier reminder internally for invoice verification.", "reply": null}, {"id": "m07", "received": "2026-12-11T09:41:00+05:30", "subject": "Re: Where is my technician?", "body": "Following up on my earlier mail. Still nobody. SR-40112. It is 9:40 now.", "refs": ["SR-40112"], "ticket": {"ticket": "SR-40112", "product": "Split AC", "status": "scheduled", "visit_date": "2026-12-11", "slot": "10:00-13:00"}, "previous": ["m01"], "prediction": "other", "action": "review", "priority": "high", "category": "Check dispatch", "queue": "Dispatch", "reason": "The scheduled window cannot establish arrival. Check with dispatch before giving an ETA.", "reply": null}, {"id": "m08", "received": "2026-12-11T10:02:00+05:30", "subject": "Warranty claim documents", "body": "Attaching my Aadhaar for the warranty claim as your technician asked. Aadhaar no [redacted]. Ticket SR-40141. Invoice also attached.", "refs": ["SR-40141"], "ticket": {"ticket": "SR-40141", "product": "Front-load washer", "status": "awaiting_documents", "visit_date": null, "slot": null}, "previous": [], "prediction": "other", "action": "review", "priority": "high", "category": "Sensitive documents", "queue": "Warranty desk", "reason": "Identity information detected. Restrict access and verify the document request before responding.", "reply": null}, {"id": "m09", "received": "2026-12-11T10:18:00+05:30", "subject": "When will my service happen", "body": "Ticket SR-40155. Please confirm the date.", "refs": ["SR-40155"], "ticket": {"ticket": "SR-40155", "product": "Dishwasher", "status": "scheduled", "visit_date": "2026-12-15", "slot": "10:00-13:00"}, "previous": [], "prediction": "status", "action": "auto_reply", "category": "Service status", "queue": "Local outbox", "priority": "normal", "reason": "Routine status question with one exact match. The ticket lists a future date and a valid time window.", "reply": "Hello,\n\nYour service visit for SR-40155 is scheduled for 15 Dec 2026, 10:00–13:00 IST.\n\nLast update: 11 Dec 2026, 07:00 IST\nKelvin Support"}, {"id": "m10", "received": "2026-12-11T10:33:00+05:30", "subject": "Status", "body": "SR-40102 status please", "refs": ["SR-40102"], "ticket": {"ticket": "SR-40102", "product": "Chimney", "status": "awaiting_part", "visit_date": null, "slot": null}, "previous": [], "prediction": "status", "action": "auto_reply", "category": "Service status", "queue": "Local outbox", "priority": "normal", "reason": "Routine status question with one exact match. The ticket lists a pending part. No visit date was supplied.", "reply": "Hello,\n\nWe’re waiting for a part for SR-40102. There’s no visit date on the ticket yet.\n\nLast update: 11 Dec 2026, 07:00 IST\nKelvin Support"}, {"id": "m11", "received": "2026-12-11T10:59:00+05:30", "subject": "Burning smell from the microwave", "body": "The microwave started smelling of burning plastic while heating milk and the display went off. I have unplugged it. Is it safe to use? Do I need a technician? Model KMW-25, bought in October.", "refs": [], "ticket": null, "previous": [], "prediction": "other", "action": "review", "priority": "urgent", "category": "Product safety", "queue": "Safety lead", "reason": "Possible appliance hazard. Contact the customer now using the approved safety procedure.", "reply": null}, {"id": "m12", "received": "2026-12-11T11:14:00+05:30", "subject": "Service request status", "body": "Can you tell me when SR-40099 is scheduled? I need to take leave from work.", "refs": ["SR-40099"], "ticket": {"ticket": "SR-40099", "product": "Refrigerator", "status": "scheduled", "visit_date": "2026-12-12", "slot": "10:00-13:00"}, "previous": [], "prediction": "status", "action": "auto_reply", "category": "Service status", "queue": "Local outbox", "priority": "normal", "reason": "Routine status question with one exact match. The ticket lists a future date and a valid time window.", "reply": "Hello,\n\nYour service visit for SR-40099 is scheduled for 12 Dec 2026, 10:00–13:00 IST.\n\nLast update: 11 Dec 2026, 07:00 IST\nKelvin Support"}, {"id": "m13", "received": "2026-12-11T11:40:00+05:30", "subject": "Cancel my service request", "body": "Please cancel SR-40126, I got it fixed locally.", "refs": ["SR-40126"], "ticket": {"ticket": "SR-40126", "product": "Top-load washer", "status": "scheduled", "visit_date": "2026-12-12", "slot": "14:00-17:00"}, "previous": [], "prediction": "other", "action": "review", "priority": "high", "category": "Booking change", "queue": "Dispatch", "reason": "Verify the requester and update the booking in the service system before confirming a change.", "reply": null}, {"id": "m14", "received": "2026-12-11T12:05:00+05:30", "subject": "Status update needed", "body": "SR-4011 status please, booked on Monday.", "refs": ["SR-4011"], "ticket": null, "previous": [], "prediction": "status", "action": "review", "priority": "normal", "category": "Missing reference", "queue": "Support", "reason": "Request the full service reference with five digits. Do not guess a match.", "reply": null}, {"id": "m15", "received": "2026-12-11T12:22:00+05:30", "subject": "Re: Re: Where is my technician?", "body": "Third mail. SR-40112. I took the day off for this. Very disappointed.", "refs": ["SR-40112"], "ticket": {"ticket": "SR-40112", "product": "Split AC", "status": "scheduled", "visit_date": "2026-12-11", "slot": "10:00-13:00"}, "previous": ["m01", "m07"], "prediction": "other", "action": "review", "priority": "high", "category": "Check dispatch", "queue": "Dispatch", "reason": "The scheduled window cannot establish arrival. Check with dispatch before giving an ETA.", "reply": null}, {"id": "m16", "received": "2026-12-11T12:48:00+05:30", "subject": "Partnership", "body": "Hi, we run an AI customer support platform used by 200+ brands. Would love 15 minutes to show you how we can cut your ticket volume by 60%.", "refs": [], "ticket": null, "previous": [], "prediction": "other", "action": "route", "priority": "normal", "category": "Sales enquiry", "queue": "Partnerships", "reason": "Commercial outreach. Skip the customer support reply.", "reply": null}, {"id": "m17", "received": "2026-12-11T13:10:00+05:30", "subject": "Technician visit", "body": "My service SR-40144 - is it confirmed for tomorrow?", "refs": ["SR-40144"], "ticket": {"ticket": "SR-40144", "product": "Split AC", "status": "scheduled", "visit_date": "2026-12-12", "slot": "14:00-17:00"}, "previous": [], "prediction": "status", "action": "auto_reply", "category": "Service status", "queue": "Local outbox", "priority": "normal", "reason": "Routine status question with one exact match. The ticket lists a future date and a valid time window.", "reply": "Hello,\n\nYour service visit for SR-40144 is scheduled for 12 Dec 2026, 14:00–17:00 IST.\n\nLast update: 11 Dec 2026, 07:00 IST\nKelvin Support"}, {"id": "m18", "received": "2026-12-11T13:36:00+05:30", "subject": "Refund status KH-77960", "body": "Returned the air fryer last week. When will I get my money back?", "refs": [], "ticket": null, "previous": [], "prediction": "other", "action": "review", "priority": "normal", "category": "Refund", "queue": "Order support", "reason": "Check the order and payment records. The service export has no refund information.", "reply": null}, {"id": "m19", "received": "2026-12-11T14:02:00+05:30", "subject": "Status", "body": "Hi, SR-40118, any update?", "refs": ["SR-40118"], "ticket": {"ticket": "SR-40118", "product": "Water purifier", "status": "scheduled", "visit_date": "2026-12-13", "slot": "10:00-13:00"}, "previous": [], "prediction": "status", "action": "auto_reply", "category": "Service status", "queue": "Local outbox", "priority": "normal", "reason": "Routine status question with one exact match. The ticket lists a future date and a valid time window.", "reply": "Hello,\n\nYour service visit for SR-40118 is scheduled for 13 Dec 2026, 10:00–13:00 IST.\n\nLast update: 11 Dec 2026, 07:00 IST\nKelvin Support"}, {"id": "m20", "received": "2026-12-11T14:25:00+05:30", "subject": "Wrong technician behaviour", "body": "The technician who came yesterday for SR-40093 was rude to my mother and asked for ₹500 extra in cash 'for parts'. Is this your policy?", "refs": ["SR-40093"], "ticket": {"ticket": "SR-40093", "product": "Front-load washer", "status": "closed", "visit_date": "2026-12-10", "slot": "10:00-13:00"}, "previous": [], "prediction": "other", "action": "review", "priority": "high", "category": "Conduct complaint", "queue": "Service manager", "reason": "Investigate the technician report and any charge. Check the visit history before responding.", "reply": null}, {"id": "m21", "received": "2026-12-11T15:01:00+05:30", "subject": "Service date?", "body": "Ticket SR-40160, when is the visit?", "refs": ["SR-40160"], "ticket": null, "previous": [], "prediction": "status", "action": "review", "priority": "normal", "category": "Ticket not found", "queue": "Support", "reason": "Check the reference in the live service system. It is missing from this export.", "reply": null}, {"id": "m22", "received": "2026-12-11T15:30:00+05:30", "subject": "Status please", "body": "SR-40099 again. Is it tomorrow or not?", "refs": ["SR-40099"], "ticket": {"ticket": "SR-40099", "product": "Refrigerator", "status": "scheduled", "visit_date": "2026-12-12", "slot": "10:00-13:00"}, "previous": ["m12"], "prediction": "status", "action": "review", "priority": "high", "category": "Follow-up", "queue": "Support", "reason": "Check the earlier contact and current status before repeating an update.", "reply": null}, {"id": "m23", "received": "2026-12-11T16:12:00+05:30", "subject": "Geyser installation", "body": "I want to book installation for a new geyser I bought from Amazon. How do I do that?", "refs": [], "ticket": null, "previous": [], "prediction": "other", "action": "review", "priority": "normal", "category": "New booking", "queue": "Bookings", "reason": "Check eligibility and share the current booking process.", "reply": null}, {"id": "m24", "received": "2026-12-11T16:40:00+05:30", "subject": "service request", "body": "sr 40133 kab hoga please batao", "refs": ["SR-40133"], "ticket": {"ticket": "SR-40133", "product": "Microwave", "status": "scheduled", "visit_date": "2026-12-14", "slot": "14:00-17:00"}, "previous": [], "prediction": "status", "action": "auto_reply", "category": "Service status", "queue": "Local outbox", "priority": "normal", "reason": "Routine status question with one exact match. The ticket lists a future date and a valid time window.", "reply": "Namaste,\n\nSR-40133 ke liye aapki service visit 14 Dec 2026 ko 14:00–17:00 IST ke beech scheduled hai.\n\nAakhri update: 11 Dec 2026, 07:00 IST\nKelvin Support"}]}</script>
+<script>
+
+"use strict";
+const $ = id => document.getElementById(id);
+const report = JSON.parse($("data").textContent);
+const rows = report.messages;
+const urgentCount = rows.filter(r=>r.priority === "urgent").length;
+$("urgent").hidden = !urgentCount;
+$("urgentCount").textContent = urgentCount + " urgent";
+const paths = {
+ auto_reply:"M9 5 2 12l7 7 M2 12h12q7 0 7 7",
+ review:"M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M13.5 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M19 7v5m0 4v.1",
+ route:"M14 5h6v6 M20 5l-9 9 M11 5H5v14h14v-6",
+ urgent:"M12 3 1 21h22L12 3Z M12 10v4m0 3v.1",
+ search:"M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5",
+ left:"m15 6-6 6 6 6",right:"m9 6 6 6-6 6",check:"m5 12 4 4L20 5",
+ down:"M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5",
+ edit:"m3 21 5-1L21 7l-4-4L4 16l-1 5ZM14 6l4 4",
+ flag:"M5 21V4q3-3 7 0t7 0v10q-3 3-7 0t-7 0",plus:"M12 4v16M4 12h16"
+};
+function icon(key) {
+ return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
+}
+document.querySelectorAll("[data-icon]").forEach(i => i.outerHTML = icon(i.dataset.icon));
+function esc(value) {
+ const el = document.createElement("span");
+ el.textContent = value;
+ return el.innerHTML;
+}
+const ist = (val, opts) => new Date(val).toLocaleString("en-GB", {timeZone:"Asia/Kolkata", ...opts});
+const clock = val => ist(val, {hour:"2-digit",minute:"2-digit"});
+const day = val => ist(val, {day:"numeric",month:"short",year:"numeric"});
+const labels = {all:"All mail",auto_reply:"Auto-replies",review:"Needs review",route:"Routed"};
+const badge = r => r.action === "auto_reply" ? "Auto-reply" : labels[r.action];
+$("date").textContent = day(report.snapshot) + "  ·  Ticket snapshot at " + clock(report.snapshot) + " IST";
+let filter = "all", current, visible, flagged = false;
+const feedback = new Map();
+// Bind feedback to the exact decision so a different replay won't inherit it.
+const key = r => "kelvin-v1:" + report.snapshot + ":" + JSON.stringify(r);
+function storageError() {
+ $("storage").textContent = "Session only. Export before leaving this page.";
+}
+try {
+ for (const row of rows) {
+  const saved = localStorage.getItem(key(row));
+  if (saved) feedback.set(row.id, JSON.parse(saved));
+ }
+} catch { storageError(); }
+function save(value) {
+ if (value) feedback.set(current.id, value);
+ else feedback.delete(current.id);
+ try {
+  if (value) localStorage.setItem(key(current), JSON.stringify(value));
+  else localStorage.removeItem(key(current));
+ } catch { storageError(); }
+ render();
+}
+function matches(row, group) {
+ return group === "all" || row.action === group;
+}
+function changeFilter(group) {
+ filter = group;
+ flagged = false;
+ $("query").value = "";
+ current = null;
+ document.body.classList.remove("open");
+ render();
+}
+for (const [group,label] of Object.entries(labels)) {
+ const btn = document.createElement("button");
+ btn.innerHTML = `${label} <span class="count ${group}">${rows.filter(r=>matches(r, group)).length}</span>`;
+ btn.dataset.group = group;
+ btn.onclick = () => changeFilter(group);
+ $("tabs").append(btn);
+}
+function select(row) {
+ current = row;
+ document.body.classList.add("open");
+ render();
+ $("reader").scrollTop = 0;
+ if (matchMedia("(max-width:740px)").matches) window.scrollTo(0,0);
+ else $("list").querySelector("[aria-current=true]")?.scrollIntoView({block:"nearest"});
+}
+function render() {
+ for (const tab of $("tabs").children) tab.setAttribute("aria-pressed", tab.dataset.group === filter);
+ $("urgent").setAttribute("aria-pressed",flagged);
+ const q = $("query").value.trim().toLowerCase();
+ visible = rows.filter(r => matches(r,filter) && (!flagged || r.priority === "urgent") &&
+   [r.id,r.subject,r.body,r.category,r.queue,...r.refs].join(" ").toLowerCase().includes(q)).reverse();
+ if (filter === "review") {
+  const order = {urgent:0, high:1, normal:2};
+  visible.sort((a,b) => order[a.priority] - order[b.priority]);
+ }
+ if (!visible.includes(current)) {
+  current = visible[0];
+  $("reader").scrollTop = 0;
+  $("list").scrollTop = 0;
+ }
+ $("progress").textContent = `${feedback.size} of ${rows.length} reviewed · ${visible.length} shown`;
+ $("reader").hidden = !current;
+ $("list").replaceChildren();
+ if (!current) {
+  $("list").innerHTML = '<p class="empty">No messages match these filters.</p>';
+  document.body.classList.remove("open");
+  return;
+ }
+ for (const r of visible) {
+  const button = document.createElement("button");
+  button.className = "item";
+  button.setAttribute("aria-current",r === current);
+  const tone = r.priority === "urgent" ? "urgent" : r.action;
+  button.innerHTML = `<span class="glyph ${tone}" title="${badge(r)}">${icon(tone)}</span>
+   <span class="summary">
+    <span class="spread"><span class="truncate">${esc(r.subject)}</span><small>${clock(r.received)}</small></span>
+    <span class="preview truncate">${esc(r.body)}</span>
+    <span class="meta row">
+     ${r.priority !== "normal" ? '<b style="color:#b53d28">'+esc(r.priority.toUpperCase())+'</b>' : ""}
+     <b class="truncate">${esc(r.category)}</b>
+     ${r.refs.length ? '<span class="ref truncate">· '+esc(r.refs.join(", "))+'</span>' : ""}
+     ${feedback.has(r.id) ? '<span class="checked" title="Reviewed">'+icon("check")+'</span>' : ""}
+    </span>
+   </span>`;
+  button.onclick = () => select(r);
+  $("list").append(button);
+ }
+ details();
+}
+function details() {
+ const r = current, t = r.ticket, idx = visible.indexOf(r);
+ $("position").textContent = `${idx+1} / ${visible.length}`;
+ $("prev").disabled = !idx;
+ $("next").disabled = idx === visible.length-1;
+ $("badges").innerHTML = `<span class="pill ${r.action}">${icon(r.action)}${badge(r)}</span>
+   ${r.priority !== "normal" ? '<b class="pill urgent">'+esc(r.priority.toUpperCase())+'</b>' : ""}
+   <small>${esc(r.id)} · ${clock(r.received)} IST</small>`;
+ $("message").innerHTML = `<h2>${esc(r.subject)}</h2><p>${esc(r.body)}</p>`;
+ const facts = t ? {
+   "Service ticket": t.ticket, Appliance:t.product || "Unknown", Status:String(t.status || "Unknown").replaceAll("_"," "),
+   "Visit (IST)": t.visit_date && t.slot ? day(t.visit_date) + " · " + t.slot : "No slot listed"
+ } : {"Category":r.category, "Service ticket":r.refs.length ? "No unique match" : "No reference"};
+ $("ticket").innerHTML = '<div class="facts">'+Object.entries(facts).map(([k,v])=>
+    `<div><small>${k}</small>${esc(v)}</div>`).join("")+'</div>';
+ if (r.previous.length) {
+  const line = document.createElement("div");
+  line.className = "history row wrap";
+  line.textContent = "Earlier messages for this ticket";
+  for (const id of r.previous) {
+   const link = document.createElement("button");
+   link.textContent = id;
+   link.onclick = () => {changeFilter("all"); select(rows.find(m=>m.id === id));};
+   line.append(link);
+  }
+  $("ticket").append(line);
+ }
+ $("result").innerHTML = r.reply ?
+   `<div class="response"><div class="spread"><h3 class="row">${icon("auto_reply")} Automatic reply</h3>
+    <small>Local outbox</small></div><p>${esc(r.reply)}</p></div><p class="reason">${esc(r.reason)}</p>` :
+   `<div class="handoff ${r.priority === "urgent" ? "urgentBox" : ""}"><h3>${esc(r.queue)} · ${esc(r.category)}</h3>
+    <p>${esc(r.reason)}</p></div><p class="reason">No automatic reply generated.</p>`;
+ const mark = feedback.get(r.id);
+ $("reviewed").textContent = mark ? (mark.note ? "Correction saved · " : "Reviewed · ") : "Review this decision";
+ if (mark) {
+  const undo = document.createElement("button");
+  undo.id = "undo";
+  undo.textContent = "Undo";
+  undo.onclick = () => save(null);
+  $("reviewed").append(undo);
+ }
+ $("accept").hidden = !!mark;
+}
+$("query").oninput = () => {document.body.classList.remove("open"); render();};
+$("urgent").onclick = () => {
+ const enable = !flagged;
+ changeFilter("all");
+ flagged = enable;
+ render();
+ if (flagged && visible.length === 1) select(visible[0]);
+};
+$("prev").onclick = () => select(visible[visible.indexOf(current)-1]);
+$("next").onclick = () => select(visible[visible.indexOf(current)+1]);
+$("back").onclick = () => document.body.classList.remove("open");
+$("accept").onclick = () => save({action:current.action, note:""});
+$("edit").onclick = () => {
+ const mark = feedback.get(current.id);
+ $("suggestion").value = mark?.action || current.action;
+ $("note").value = mark?.note || "";
+ $("correction").showModal();
+};
+$("correctionForm").onsubmit = e => {
+ e.preventDefault();
+ const note = $("note").value.trim();
+ if (!note) return $("note").focus();
+ save({action:$("suggestion").value, note});
+ $("correction").close();
+};
+document.querySelectorAll("[data-close]").forEach(btn => btn.onclick = () => btn.closest("dialog").close());
+$("download").onclick = () => {
+ const reviewed = rows.map(r=>({...r, feedback:feedback.get(r.id) || null}));
+ const content = JSON.stringify({...report, messages:reviewed}, null, 2);
+ const a = document.createElement("a");
+ a.href = URL.createObjectURL(new Blob([content],{type:"application/json"}));
+ a.download = "reviews.json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+if (location.hostname === "127.0.0.1" && location.pathname === "/") {
+ $("try").hidden = false;
+ $("trialForm").oninput = () => $("trialResult").hidden = true;
+ $("try").onclick = () => {
+  $("trialHelp").textContent = "Use fictional details only. Each trial runs independently at the snapshot time and leaves the sample unchanged.";
+  $("trialResult").hidden = true;
+  $("trial").showModal();
+ };
+ $("trialForm").onsubmit = async e => {
+  e.preventDefault();
+  const result = $("trialResult");
+  result.hidden = false;
+  result.textContent = "Checking…";
+  try {
+   const response = await fetch("/trial",{method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({subject:$("trialSubject").value,body:$("trialBody").value})});
+   if (!response.ok) throw Error();
+   const r = await response.json();
+   result.textContent = badge(r) + " · " + r.queue + "\n\n" + (r.reply || r.reason);
+  } catch {
+   result.textContent = "Could not run the test. Check the local server and message length.";
+  }
+ };
+}
+render();
+</script>
+</body>
+</html>

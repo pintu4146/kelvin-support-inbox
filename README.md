@@ -1,0 +1,52 @@
+# Kelvin Support Inbox
+
+A local email auto-responder for routine service questions. It reads an inbox and a ticket export, generates time-stamped replies in English or Hinglish, and shows agents what needs their attention. **Delivery is simulated.** The sample has no sender addresses or proof of ticket ownership. There is no outbound mail adapter.
+
+[Client note](CLIENT-NOTE.md) · [All 24 decisions](output/decisions.json) · [Eight replies](output/outbox.json) · [Download the offline inbox](https://github.com/pintu4146/kelvin-support-inbox/raw/refs/heads/main/output/inbox.html)
+
+## Run
+
+Use Python 3.11+ from the repository root. The app uses only the standard library. No package install, network connection or API key is needed.
+
+```sh
+python run.py
+```
+
+This prints a decision for each message and replaces the three generated files in `output/`. Open `output/inbox.html` in a browser. A prebuilt copy is included. Run `python -m unittest discover -v` for the tests.
+
+**To try your own fictional email**, run `python run.py --serve` and open [the local inbox](http://127.0.0.1:8765/). Choose **Test email** and run the example. Add “There’s a burning smell” to the body and run it again. The appointment reply should become a handoff to the safety lead. Each trial starts at the export time with no previous messages and leaves the sample outputs unchanged. Stop with Ctrl+C.
+
+## What came out
+
+| Decision | Count | Message IDs |
+| --- | ---: | --- |
+| Reply with a future service window | 6 | m05, m09, m12, m17, m19, m24 |
+| Reply with no ETA | 2 | m04 unassigned, m10 awaiting a part |
+| Check dispatch or an earlier contact | 4 | m01, m07, m15, m22 |
+| Escalate safety, complaints or sensitive documents | 4 | m03, m08, m11, m20 |
+| Review a refund, cancellation or new booking | 4 | m02, m13, m18, m23 |
+| Verify an incomplete or missing ticket | 2 | m14, m21 |
+| Route outside customer support | 2 | m06 supplier, m16 sales |
+
+Search **SR-40099** to compare m12 with m22. The second enquiry links to the first and gets no repeat reply. Search **SR-40112** for three contacts before the scheduled window ended. A scheduled visit doesn’t establish arrival. Click **1 urgent** to see the safety escalation.
+
+**Looks right** records agreement. **Correct** stores a proposed action and note or revised wording. **Export review** downloads all original decisions alongside feedback. Changes stay in the current browser when storage is available. Export before closing, especially when opening a local file. The demo has no shared database, automatic retraining or live delivery.
+
+## How a reply earns its place in the outbox
+
+1. [inbox.py](inbox.py) orders mail by receipt time, masks the supplied personal number formats, and extracts service references from both subject and body. It accepts `sr 40133` and rejects `SR-4011`. One ticket can link several emails without proving that they came from the same sender.
+2. [intent.py](intent.py) uses a small local nearest-neighbour classifier. It compares the masked message with hand-written examples using cosine similarity on binary TF-IDF features. A status match needs a score of 0.60 and a lead of 0.15 over the closest other example. These are pilot thresholds tuned against this sample, without an independent accuracy estimate.
+3. Rules override the prediction for risks and operational requests. Only familiar status wording with one unambiguous ticket can proceed. The export must precede or equal receipt on the same local day. Closed records, invalid slots, same-day visits and repeats go to people. The model never supplies facts. Templates use only the matched record and snapshot time.
+4. [run.py](run.py) writes a local reply per eligible message with `in_reply_to` pointing to the sample ID. It builds the [review screen](review.html) and the decision log. Replays replace the outbox so running the command twice does not append duplicates.
+
+The [fictional fixture](sample.json) is the supplied file with a phone number and Aadhaar number masked. To compare with the original download, run `python run.py client-inbox.json --output comparison`. I verified that both inputs give identical results. The brief says Thursday, but the recorded timestamps are Friday 11 December 2026. The replay uses those timestamps in IST, independent of today's date. Two of the 13 “open” tickets are closed.
+
+## At 1,800 emails per week
+
+That is about 7,800 messages a month. If the same mix held, the tool would generate 600 replies a week. One day cannot establish that rate. At an assumed 20 seconds to check each of those replies, that is about 3 hours 20 minutes of weekly review across the team, plus handling the remaining mail.
+
+The local classifier has **$0 model API cost**. For planning, allow $20/month for one small worker and $10/month for storage and logs, about **$30/month** or **$0.004 per inbound message**. These are budget assumptions, excluding staff, integration work and any mailbox or ticket-system licensing.
+
+Before live use, connect a shared mailbox and current ticket lookup. Match the verified sender to the customer, suppress automated senders, check for a newer reply, and record each provider message ID in a durable queue before sending. Restrict access to sensitive cases, assign urgent alerts, log only necessary fields and give the team a pause switch. Start with review only and audit errors before enabling a small set of future-visit replies.
+
+**What I’d change first** is the evidence behind the decision threshold. The vocabulary gate will miss legitimate phrasing, and keyword rules can miss unfamiliar hazards. I’d label a separate week of real cases with the team, measure incorrect replies and missed escalations by language, and turn each correction into a regression case before widening coverage. The masking here is specific to the sample. Keep real customer data out of this demo and the public repository.
