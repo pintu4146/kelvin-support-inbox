@@ -208,7 +208,18 @@ dialog p{margin-top:8px}
 
 "use strict";
 const $ = id => document.getElementById(id);
-const report = JSON.parse($("data").textContent);
+const embedded = JSON.parse($("data").textContent);
+async function loadInbox() {
+ if (embedded) return embedded;
+ const response = await fetch("/api/inbox", {cache:"no-store"});
+ if (!response.ok) throw Error("Inbox unavailable");
+ return response.json();
+}
+loadInbox().then(start).catch(() => {
+ $("date").textContent = "Could not load the inbox. Check the FastAPI server and reload.";
+ $("download").disabled = true;
+});
+function start(report) {
 const rows = report.messages;
 const urgentCount = rows.filter(r=>r.priority === "urgent").length;
 $("urgent").hidden = !urgentCount;
@@ -409,7 +420,7 @@ $("download").onclick = () => {
  a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-if (location.hostname === "127.0.0.1" && location.pathname === "/") {
+if (!embedded) {
  $("try").hidden = false;
  $("trialForm").oninput = () => $("trialResult").hidden = true;
  $("try").onclick = () => {
@@ -423,7 +434,7 @@ if (location.hostname === "127.0.0.1" && location.pathname === "/") {
   result.hidden = false;
   result.textContent = "Checking…";
   try {
-   const response = await fetch("/trial",{method:"POST",headers:{"Content-Type":"application/json"},
+   const response = await fetch("/api/trial",{method:"POST",headers:{"Content-Type":"application/json"},
      body:JSON.stringify({subject:$("trialSubject").value,body:$("trialBody").value})});
    if (!response.ok) throw Error();
    const r = await response.json();
@@ -434,6 +445,7 @@ if (location.hostname === "127.0.0.1" && location.pathname === "/") {
  };
 }
 render();
+}
 </script>
 </body>
 </html>

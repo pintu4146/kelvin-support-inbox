@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from run import ROOT, build
+from reports import ROOT, build
 
 
 class OutputTest(unittest.TestCase):
@@ -14,7 +14,8 @@ class OutputTest(unittest.TestCase):
         with TemporaryDirectory() as directory:
             folder = Path(directory)
             build(data, folder)
-            rows, html = build(data, folder)
+            rows = build(data, folder)["messages"]
+            html = (folder / "inbox.html").read_text(encoding="utf-8")
             self.assertNotIn(markup, html)
             outbox = json.loads((folder / "outbox.json").read_text(encoding="utf-8"))
             self.assertEqual([r["in_reply_to"] for r in outbox],

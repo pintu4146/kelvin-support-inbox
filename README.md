@@ -6,15 +6,37 @@ A local email auto-responder for routine service questions. It reads an inbox an
 
 ## Run
 
-Use Python 3.11+ from the repository root. The app uses only the standard library. No package install, network connection or API key is needed.
+Use Python 3.11+ from the repository root. The web backend is **FastAPI** served by Uvicorn. The classifier runs locally without an API key.
+
+Start the dashboard in one command with [uv](https://docs.astral.sh/uv/).
 
 ```sh
-python run.py
+uv run --with-requirements requirements.txt python run.py --serve
 ```
 
-This prints a decision for each message and replaces the three generated files in `output/`. Open `output/inbox.html` in a browser. A prebuilt copy is included. Run `python -m unittest discover -v` for the tests.
+With regular Python, install the dependencies once in your virtual environment, then start the same server.
 
-**To try your own fictional email**, run `python run.py --serve` and open [the local inbox](http://127.0.0.1:8765/). Choose **Test email** and run the example. Add “There’s a burning smell” to the body and run it again. The appointment reply should become a handoff to the safety lead. Each trial starts at the export time with no previous messages and leaves the sample outputs unchanged. Stop with Ctrl+C.
+```sh
+python -m pip install -r requirements.txt
+python run.py --serve
+```
+
+Open [the dashboard](http://127.0.0.1:8765/) and choose **Test email**. Run the example, then add “There’s a burning smell” and run it again. The appointment reply should become a handoff to the safety lead. Each trial starts at the export time with no previous messages and leaves the sample outputs unchanged. Stop with Ctrl+C.
+
+**Offline replay** works with just `python run.py`. It prints the decisions and rebuilds the three files in `output/` using the standard library. Open `output/inbox.html` to review them without a server. The test email form requires FastAPI.
+
+## FastAPI backend
+
+[api.py](api.py) defines the routes and Pydantic models. The dashboard loads its data from the API. You can also run the app directly with `python -m uvicorn api:app --port 8765` to serve the bundled sample without writing reports.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | [`/api/inbox`](http://127.0.0.1:8765/api/inbox) | Masked emails, ticket evidence and decisions |
+| GET | [`/api/outbox`](http://127.0.0.1:8765/api/outbox) | Simulated replies with original message IDs |
+| POST | `/api/trial` | A single decision for a JSON object with `subject` and `body` |
+| GET | [`/docs`](http://127.0.0.1:8765/docs) | Interactive API documentation |
+
+Run `python -m unittest discover -v` after installing the dependencies. The API tests check the saved results against the endpoints, isolate trials and verify that validation errors omit submitted email text.
 
 ## What came out
 
@@ -37,7 +59,7 @@ Search **SR-40099** to compare m12 with m22. The second enquiry links to the fir
 1. [inbox.py](inbox.py) orders mail by receipt time, masks the supplied personal number formats, and extracts service references from both subject and body. It accepts `sr 40133` and rejects `SR-4011`. One ticket can link several emails without proving that they came from the same sender.
 2. [intent.py](intent.py) uses a small local nearest-neighbour classifier. It compares the masked message with hand-written examples using cosine similarity on binary TF-IDF features. A status match needs a score of 0.60 and a lead of 0.15 over the closest other example. These are pilot thresholds tuned against this sample, without an independent accuracy estimate.
 3. Rules override the prediction for risks and operational requests. Only familiar status wording with one unambiguous ticket can proceed. The export must precede or equal receipt on the same local day. Closed records, invalid slots, same-day visits and repeats go to people. The model never supplies facts. Templates use only the matched record and snapshot time.
-4. [run.py](run.py) writes a local reply per eligible message with `in_reply_to` pointing to the sample ID. It builds the [review screen](review.html) and the decision log. Replays replace the outbox so running the command twice does not append duplicates.
+4. [reports.py](reports.py) prepares the decisions and outbox for both FastAPI and the offline [review screen](review.html). Each reply has an `in_reply_to` pointing to the sample ID. Replays replace the outbox so running the command twice does not append duplicates.
 
 The [fictional fixture](sample.json) is the supplied file with a phone number and Aadhaar number masked. To compare with the original download, run `python run.py client-inbox.json --output comparison`. I verified that both inputs give identical results. The brief says Thursday, but the recorded timestamps are Friday 11 December 2026. The replay uses those timestamps in IST, independent of today's date. Two of the 13 “open” tickets are closed.
 
